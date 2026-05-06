@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ePortal 設定</title>
+    <!-- 引入高品質字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-hover: #f1f5f9;
+            --border: #e2e8f0;
+            --border-focus: #6366f1;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            
+            /* 漸層與品牌色 */
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --accent: #4f46e5;
+            --accent-soft: rgba(79, 70, 229, 0.08);
+            --accent-soft-hover: rgba(79, 70, 229, 0.15);
+            
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.08);
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.08);
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+            
+            --font: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            margin: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: var(--font);
+            font-size: 13.5px;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* 頂部 Header 設計 */
+        .header {
+            padding: 16px 20px;
+            background: var(--primary-gradient);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            border-bottom-left-radius: var(--radius-lg);
+            border-bottom-right-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+        }
+        .header::before {
+            content: "";
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            top: -50px;
+            right: -30px;
+            pointer-events: none;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        .header-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            background: #ffffff;
+            padding: 2px;
+        }
+        .header-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: calc(var(--radius-md) - 2px);
+            object-fit: cover;
+        }
+        .header-text h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .header-text p {
+            margin: 2px 0 0;
+            font-size: 11px;
+            opacity: 0.85;
+            font-weight: 400;
+        }
+
+        .main {
+            padding: 12px;
+        }
+
+        /* 卡片面板設計 */
+        .panel {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            padding: 4px 0;
+            margin-bottom: 12px;
+            overflow: hidden;
+            display: block;
+        }
+        .panel-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text);
+            padding: 10px 14px;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg);
+        }
+
+        /* 收合組件動畫 */
+        details.panel summary::-webkit-details-marker {
+            display: none;
+        }
+        details.panel summary {
+            outline: none;
+        }
+        details.panel[open] .arrow-icon {
+            transform: rotate(180deg);
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-row-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 14px;
+        }
+
+        .setting-text strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .setting-text small {
+            display: block;
+            margin-top: 2px;
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        /* Toggle 開關美化 */
+        .toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+        .toggle-ui {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .toggle-ui::after {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+        }
+        .toggle input:checked + .toggle-ui {
+            background: var(--accent);
+        }
+        .toggle input:checked + .toggle-ui::after {
+            transform: translateX(20px);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }
+        .section-head h2 {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        /* 行內新增按鈕 */
+        .btn-add-inline {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(79, 70, 229, 0.15);
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-add-inline:hover {
+            background: var(--accent-soft-hover);
+        }
+        .btn-add-inline:active {
+            transform: scale(0.95);
+        }
+
+        /* 帳號列表與卡片 */
+        #accountList {
+            max-height: 380px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            padding-right: 4px;
+        }
+        #accountList::-webkit-scrollbar {
+            width: 6px;
+        }
+        #accountList::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        #accountList::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 24px 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-md);
+            line-height: 1.6;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* 帳號卡片樣式：主動(展開) vs 靜態(折疊) */
+        .account-card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+        }
+        .account-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-md);
+        }
+        .account-card--active {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 1px var(--accent-soft), var(--shadow-md);
+            background: linear-gradient(180deg, #ffffff 0%, #fdfdfd 100%);
+            cursor: default;
+        }
+
+        /* 折疊帳號單行外觀 */
+        .account-card--collapsed {
+            padding: 10px 12px 10px 14px;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .account-card--collapsed .account-card-head {
+            margin-bottom: 0;
+            flex: 1;
+            min-width: 0;
+        }
+        .account-card--collapsed .account-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .account-card--collapsed .username-preview {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-family: monospace;
+            margin-left: auto;
+            margin-right: 12px;
+            background: var(--bg);
+            padding: 1px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .account-card-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .account-card-head input[type="radio"] {
+            margin: 0;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .account-title {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .account-title .name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .badge {
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+        }
+        .badge--active {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(79, 70, 229, 0.15);
+        }
+
+        /* 輸入框美化 */
+        .field {
+            margin-bottom: 8px;
+        }
+        .field:last-of-type {
+            margin-bottom: 0;
+        }
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            letter-spacing: 0.02em;
+        }
+        .field-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface);
+        }
+        .field-input:hover {
+            border-color: #cbd5e1;
+        }
+        .field-input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .account-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .btn-del {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--danger);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-del:hover {
+            background: var(--danger-soft);
+        }
+
+        /* 折疊視窗微型刪除按鈕 */
+        .btn-del-mini {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.6;
+        }
+        .btn-del-mini:hover {
+            color: var(--danger);
+            background: var(--danger-soft);
+            opacity: 1;
+        }
+
+        /* 儲存設定按鈕 */
+        button.primary {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--primary-gradient);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        button.primary:hover {
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3);
+            filter: brightness(1.05);
+        }
+        button.primary:active {
+            transform: scale(0.98);
+        }
+
+        /* 儲存狀態回饋 */
+        #status {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--success);
+            min-height: 20px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+        #status.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 8px;
+            letter-spacing: 0.04em;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="header-logo">
+                <img src="icons/icon48.png" alt="NUTC ePortal Logo">
+            </div>
+            <div class="header-text">
+                <h1>NUTC ePortal Helper</h1>
+                <p>自動登入與多帳號快速管理工具</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="main">
+        <!-- 自動化開關 -->
+        <div class="panel">
+            <div class="setting-row">
+                <div class="setting-text">
+                    <strong>啟用自動登入</strong>
+                    <small>填寫學號密碼、驗證碼自動辨識、登入跳轉</small>
+                </div>
+                <label class="toggle">
+                    <input type="checkbox" id="toggleAutoLogin">
+                    <span class="toggle-ui"></span>
+                </label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-text">
+                    <strong>自動進入學生系統</strong>
+                    <small>於入口網自動點擊「學生管理系統」捷徑</small>
+                </div>
+                <label class="toggle">
+                    <input type="checkbox" id="toggleStudentLink">
+                    <span class="toggle-ui"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 收合式 OCR 伺服器設定 -->
+        <details class="panel" id="ocrSettingsDetails">
+            <summary class="panel-title" style="cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none;">
+                <span style="display: flex; align-items: center; gap: 6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                    OCR 辨識伺服器設定
+                </span>
+                <svg class="arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="setting-row-vertical" style="border-top: 1px solid var(--border); margin-top: 4px;">
+                <div class="setting-text">
+                    <strong>ddddocr 伺服器網址 (API 端點)</strong>
+                    <small>用於解析驗證碼。本地測試通常為 http://localhost:40010/ocr</small>
+                </div>
+                <input type="url" id="ocrServerUrl" placeholder="請輸入 OCR 伺服器網址，例如：http://localhost:40010/ocr" class="field-input">
+            </div>
+        </details>
+
+        <!-- 帳號管理 -->
+        <div class="section-head">
+            <h2>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                帳號管理
+            </h2>
+            <button type="button" class="btn-add-inline" id="addAccountBtn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                新增帳號
+            </button>
+        </div>
+        
+        <div id="accountList"></div>
+
+        <button type="button" class="primary" id="saveBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            儲存所有設定
+        </button>
+        
+        <!-- 儲存狀態回饋 -->
+        <div id="status"></div>
+        <div class="footer">v1.4 · NUTC ePortal 快速助手</div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
